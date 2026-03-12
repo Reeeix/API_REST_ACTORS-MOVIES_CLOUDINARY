@@ -90,42 +90,31 @@ package-lock.json
 
 ### 🎭 Actors
 
-- GET /actors  
-Obtiene todos los actores.
-
-- POST /actors  
-Crea un actor con imagen (multipart/form-data).
-
-- PUT /actors/:id  
-Actualiza un actor.
-
-- DELETE /actors/:id  
-Elimina un actor y su imagen en Cloudinary.
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/actors` | Obtiene todos los actores. |
+| GET | `/actors/:id` | Obtiene un actor por ID. |
+| POST | `/actors` | Crea un actor con imagen (`multipart/form-data`). |
+| PUT | `/actors/:id` | Actualiza un actor (incluyendo imagen). |
+| DELETE | `/actors/:id` | Elimina un actor, su imagen y su referencia en películas. |
 
 ---
 
 ### 🎬 Movies
 
-- GET /movies  
-Obtiene todas las películas.
-
-- GET /movies/:id  
-Obtiene una película por ID.
-
-- POST /movies  
-Crea una película con imagen y múltiples actores.
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/movies` | Obtiene todas las películas. |
+| GET | `/movies/:id` | Obtiene una película por ID. |
+| POST | `/movies` | Crea una película con imagen y múltiples actores. |
+| PUT | `/movies/:id` | Actualiza película, imagen y añade actores sin sobreescribir los existentes. |
+| DELETE | `/movies/:id` | Elimina la película y su imagen en Cloudinary. |
 
 En Insomnia (multipart/form-data):
 
 - title → texto
 - actors → repetir el campo varias veces con distintos IDs
 - poster → archivo
-
-PUT /movies/:id  
-Actualiza una película.
-
-DELETE /movies/:id  
-Elimina la película y su imagen en Cloudinary.
 
 ---
 
@@ -150,7 +139,7 @@ npm install
 
 ```
 PORT=3000
-MONGO_URI=tu_uri_de_mongodb
+DB_URL=tu_uri_de_mongodb
 CLOUDINARY_CLOUD_NAME=tu_cloud_name
 CLOUDINARY_API_KEY=tu_api_key
 CLOUDINARY_API_SECRET=tu_api_secret
@@ -165,15 +154,14 @@ npm run dev
 ### 4. Ejecutar seeds (opcional)
 
 ```
-node src/utils/seeds/actors.js
-node src/utils/seeds/movies.js
+node src/utils/seeds/actors.seed.js
 ```
 
 ---
-### Mejoras que implementaría si quisiera hacer evolucionar esta API a una aplicación real:
-1. Actualización inteligente de imágenes en el endpoint PUT (que se eliminen de cloudinary y se guarden las nuevas)
-2. Validación de ID's de actores (comprobar que existen)
-3. Cuando se elimina un actor, eliminar su referencia de las películas
+### Mejoras implementadas para evolucionar esta API a una aplicación real
+1. Actualización inteligente de imágenes en endpoints `PUT` (se elimina la imagen anterior de Cloudinary y se guarda la nueva).
+2. Validación de IDs de actores al crear y actualizar películas (solo se permiten actores existentes).
+3. Al eliminar un actor, también se elimina su referencia en las películas (`$pull`).
 ---
 ## ✅ Conclusión
 
@@ -186,6 +174,5 @@ Proyecto completo de API REST con:
 - Una relación entre colecciones
 - CRUD completo de las dos colecciones
 - Subida y eliminación dinámica de imágenes a cloudinary
-- Intento de reutilizacion de storage (entendí que con la misma función, pudiéramos subir las fotos a diferentes carpetas)
 
 

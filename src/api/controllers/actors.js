@@ -1,5 +1,6 @@
 const { deleteFile } = require('../../utils/deletefile');
 const Actor = require('../models/actors');
+const Movies = require('../models/movies');
 
 const getActors = async (req, res) => {
     try {
@@ -24,13 +25,43 @@ const createActor = async (req, res) => {
     }
 };
 
+const getActorById = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const actor = await Actor.findById(id);
+
+        if (!actor) {
+            return res.status(404).json("Actor no encontrado");
+        }
+
+        return res.status(200).json(actor);
+    } catch (error) {
+        return res.status(400).json("Actor no encontrado");
+    }
+};
+
 const updateActor = async (req, res) => {
     try {
         const { id } = req.params;
-        const newActor = new Actor(req.body);
-        newActor._id = id;
-        const updatedActor = await Actor.findByIdAndUpdate(id, newActor, {returnDocument:"after"});
-        res.status(200).json(updatedActor);
+        const actorToUpdate = await Actor.findById(id);
+
+        if (!actorToUpdate) {
+            return res.status(404).json("Actor no encontrado");
+        }
+
+        const updatedData = { ...req.body };
+
+        if (req.file) {
+            updatedData.photo = req.file.path;
+        }
+
+        const updatedActor = await Actor.findByIdAndUpdate(id, updatedData, { returnDocument: "after" });
+
+        if (req.file && actorToUpdate.photo) {
+            deleteFile(actorToUpdate.photo);
+        }
+
+        return res.status(200).json(updatedActor);
     } catch (error) {
         return res.status(400).json("Error al actualizar el actor")
     }
@@ -40,9 +71,18 @@ const deleteActor = async (req, res) => {
     try {
         const { id } = req.params;
         const actorTodelete = await Actor.findById(id);
+
+        if (!actorTodelete) {
+            return res.status(404).json("Actor no encontrado");
+        }
+
         const actorDeleted = await Actor.findByIdAndDelete(id);
 
-        deleteFile(actorTodelete.photo);
+        await Movies.updateMany({ actors: id }, { $pull: { actors: id } });
+
+        if (actorTodelete.photo) {
+            deleteFile(actorTodelete.photo);
+        }
     
         return res.status(200).json(`Elemento eliminado con éxito: ${actorDeleted}`)
     } catch (error) {
@@ -55,6 +95,7 @@ const deleteActor = async (req, res) => {
 module.exports = {
     getActors,
     createActor,
+    getActorById,
     updateActor,
     deleteActor
 };
